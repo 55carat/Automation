@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  padding: 30px;
+}
+
+.loader {
+  font-size: 18px;
+  margin-bottom: 20px;
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 20px;
+  margin: 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: white;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.excel { background: #1d6f42; }
+.csv { background: #007bff; }
+
+.btn:hover {
+  opacity: 0.85;
+}
+</style>
+</head>
+
+<body>
+
+<div id="status" class="loader">⏳ Generating files...</div>
+<div id="buttons"></div>
+
+<script>
+function downloadCSV(csvData, filename) {
+  if (!csvData) return;
+  const a = document.createElement('a');
+  a.href = csvData;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+window.onload = function() {
+
+  google.script.run.withSuccessHandler(function(res) {
+    document.getElementById("status").innerHTML = "✅ CSV Files Ready";
+    const buttons = document.getElementById("buttons");
+    buttons.innerHTML = "";
+
+    const makeButton = (label, csvData, filename) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn csv';
+      btn.type = 'button';
+      btn.textContent = label;
+      btn.disabled = !csvData;
+      btn.addEventListener('click', () => downloadCSV(csvData, filename));
+      buttons.appendChild(btn);
+    };
+
+    makeButton('📥 Download Shiprocket CSV', res.shiprocketCsv, 'shiprocket.csv');
+    makeButton('📥 Download ShipGlobal CSV', res.shipglobalCsv, 'shipglobal.csv');
+
+  }).generateAllFiles();
+
+};
+</script>
+
+</body>
+</html>
